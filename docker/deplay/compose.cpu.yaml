@@ -10,8 +10,8 @@ services:
       PICCOLO_GPU_LAYERS: "0"
     volumes:
       - "./run-piccolo.sh:/usr/local/bin/run-piccolo:ro,z"
-      - "${PICCOLO_ARTIFACTS_DIR:-../dist/piccolo-runtime}:/artifacts:ro,z"
-      - "${PICCOLO_MODELS_DIR:-../agentscope-ai}:/models:ro,z"
+      - "${PICCOLO_ARTIFACTS_DIR:-../../dist/piccolo-runtime}:/artifacts:ro,z"
+      - "${PICCOLO_MODELS_DIR:-../../agentscope-ai}:/models:ro,z"
     tmpfs:
       - /run/piccolo:rw,exec
     ports:

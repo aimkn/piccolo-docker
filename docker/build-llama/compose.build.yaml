@@ -1,0 +1,84 @@
+x-builder: &builder
+  init: true
+  volumes:
+    - "../../scripts:/workspace/scripts:ro,z"
+    - "../../runtime-release.json:/workspace/runtime-release.json:ro,z"
+    - "../../var:/workspace/var:rw,z"
+    - "../../dist:/workspace/dist:rw,z"
+
+services:
+  cpu:
+    <<: *builder
+    build:
+      context: .
+      dockerfile: Dockerfile.builder
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        case "$$(uname -m)" in
+          x86_64) target=ubuntu-x64 ;;
+          aarch64) target=ubuntu-arm64 ;;
+          *) printf '当前架构没有对应的 CPU 构建目标。\n' >&2; exit 1 ;;
+        esac
+        exec python3 scripts/piccolo_runtime.py build --target "$$target" \
+          --work-dir "var/piccolo-container-build/$$target" --jobs "${PICCOLO_BUILD_JOBS:-12}"
+
+  vulkan:
+    <<: *builder
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.builder
+      args:
+        WITH_VULKAN: "1"
+    command:
+      - python3
+      - scripts/piccolo_runtime.py
+      - build
+      - --target
+      - linux-vulkan-x64
+      - --work-dir
+      - var/piccolo-container-build/linux-vulkan-x64
+      - --jobs
+      - "${PICCOLO_BUILD_JOBS:-12}"
+
+  cuda:
+    <<: *builder
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.builder
+      args:
+        BUILDER_IMAGE: nvidia/cuda:12.5.1-devel-ubuntu24.04
+    command:
+      - python3
+      - scripts/piccolo_runtime.py
+      - build
+      - --target
+      - linux-cuda-x64
+      - --work-dir
+      - var/piccolo-container-build/cuda-ubuntu2404
+      - --output
+      - dist/piccolo-runtime/cuda-ubuntu2404
+      - --jobs
+      - "${PICCOLO_BUILD_JOBS:-12}"
+
+  cuda-ubuntu2204:
+    <<: *builder
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.builder
+      args:
+        BUILDER_IMAGE: nvidia/cuda:12.2.2-devel-ubuntu22.04
+    command:
+      - python3
+      - scripts/piccolo_runtime.py
+      - build
+      - --target
+      - linux-cuda-x64
+      - --work-dir
+      - var/piccolo-container-build/cuda-ubuntu2204
+      - --jobs
+      - "${PICCOLO_BUILD_JOBS:-12}"

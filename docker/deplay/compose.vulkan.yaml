@@ -1,6 +1,6 @@
 services:
-  cuda:
-    image: piccolo-runtime-cuda:local
+  vulkan:
+    image: piccolo-runtime-vulkan:local
     command: ["/bin/bash", "/usr/local/bin/run-piccolo"]
     init: true
     platform: linux/amd64
@@ -12,15 +12,15 @@ services:
               count: 1
               capabilities: [gpu]
     environment:
-      NVIDIA_DRIVER_CAPABILITIES: compute,utility
       PICCOLO_MODEL: "${PICCOLO_MODEL:-/models/Piccolo-4B-Q4_K_M/Piccolo-4B-Q4_K_M.gguf}"
       PICCOLO_LOG_VERBOSITY: "${PICCOLO_LOG_VERBOSITY:-}"
-      PICCOLO_BUNDLE: "${PICCOLO_CUDA_BUNDLE:-/artifacts/cuda-ubuntu2404/llama-piccolo-v1-bin-linux-cuda-x64.tar.gz}"
+      PICCOLO_BUNDLE: "${PICCOLO_VULKAN_BUNDLE:-/artifacts/llama-piccolo-v1-bin-linux-vulkan-x64.tar.gz}"
       PICCOLO_GPU_LAYERS: "${PICCOLO_GPU_LAYERS:-auto}"
+      NVIDIA_DRIVER_CAPABILITIES: graphics,utility
     volumes:
       - "./run-piccolo.sh:/usr/local/bin/run-piccolo:ro,z"
-      - "${PICCOLO_ARTIFACTS_DIR:-../dist/piccolo-runtime}:/artifacts:ro,z"
-      - "${PICCOLO_MODELS_DIR:-../agentscope-ai}:/models:ro,z"
+      - "${PICCOLO_ARTIFACTS_DIR:-../../dist/piccolo-runtime}:/artifacts:ro,z"
+      - "${PICCOLO_MODELS_DIR:-../../agentscope-ai}:/models:ro,z"
     tmpfs:
       - /run/piccolo:rw,exec
     ports:
