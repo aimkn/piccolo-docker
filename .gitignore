@@ -1,0 +1,18 @@
+# Logs
+logs
+node_modules
+.venv
+dist
+var
+
+agentscope-ai
+
+# Editor directories and files
+.vscode/*
+.idea
+.DS_Store
+tests/
+
+.codex
+.superdesign
+
