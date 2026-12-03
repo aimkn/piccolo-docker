@@ -161,8 +161,8 @@ def install_cuda(version, directory):
 def build(target, work, output, jobs):
     config = target_config(target)
     source = prepare(work)
-    vulkan = config["os"] == "linux" and config["backend"] == "vulkan"
-    build_dir = work / ("build-vulkan" if vulkan else "build")
+    backend = config["backend"]
+    build_dir = work / "build"
     options = [
         "-DCMAKE_BUILD_TYPE=Release",
         "-DGGML_NATIVE=OFF",
@@ -189,8 +189,9 @@ def build(target, work, output, jobs):
             "-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON",
             "-DCMAKE_INSTALL_RPATH=$ORIGIN",
         ]
-        if vulkan:
-            options.append("-DGGML_VULKAN=ON")
+        if backend in ("vulkan", "cuda"):
+            build_dir = work / f"build-{backend}"
+            options.append(f"-DGGML_{backend.upper()}=ON")
     else:
         if config["arch"] == "arm64":
             options += [
