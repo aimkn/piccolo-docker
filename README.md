@@ -81,3 +81,52 @@ package(target, Path(build_dir), Path(source_dir), Path(output_dir))
 
 # 6
 ```
+
+## Docker 两阶段构建
+
+在仓库根目录执行以下命令。每组第一条命令编译 llama.cpp、应用仓库补丁并生成运行时归档和 SHA-256 文件。第二条命令构建部署时使用的运行环境镜像。
+
+### CPU
+
+```bash
+bash docker/build-llama/build.sh cpu
+bash docker/build-runtime/build.sh cpu
+```
+
+### Vulkan
+
+```bash
+bash docker/build-llama/build.sh vulkan
+bash docker/build-runtime/build.sh vulkan
+```
+
+### 默认 CUDA（Ubuntu 24.04 / CUDA 12.5.1）
+
+```bash
+bash docker/build-llama/build.sh cuda
+bash docker/build-runtime/build.sh cuda
+```
+
+归档输出到 `dist/piccolo-runtime/cuda-ubuntu2404/`。
+
+### 备用 CUDA（Ubuntu 22.04 / CUDA 12.2.2）
+
+```bash
+bash docker/build-llama/build.sh cuda-ubuntu2204
+bash docker/build-runtime/build.sh cuda-ubuntu2204
+```
+
+归档输出到 `dist/piccolo-runtime/`，与 CPU 和 Vulkan 使用同一个输出目录，各自的包名不同。
+
+### 构建全部环境
+
+```bash
+bash docker/build-llama/build.sh all
+bash docker/build-runtime/build.sh all
+```
+
+编译默认使用 12 路并行，可通过 `PICCOLO_BUILD_JOBS` 调整。例如用 8 路并行编译 Vulkan 版：
+
+```bash
+PICCOLO_BUILD_JOBS=8 bash docker/build-llama/build.sh vulkan
+```
