@@ -32,14 +32,20 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 tar -xzf "$archive" -C "$runtime_dir"
+log_args=()
+if [[ -n "${PICCOLO_LOG_VERBOSITY:-}" ]]; then
+  log_args=(-lv "$PICCOLO_LOG_VERBOSITY")
+fi
+
 "$runtime_dir/llama-server" \
+  "${log_args[@]}" \
   --host 127.0.0.1 \
   --port "$port" \
   --model "$model" \
   --alias piccolo \
   --ctx-size 2048 \
   --parallel 1 \
-  --gpu-layers 0 \
+  --gpu-layers "${PICCOLO_GPU_LAYERS:-0}" \
   --batch-size 2048 \
   --ubatch-size 2048 \
   --no-cache-prompt \
