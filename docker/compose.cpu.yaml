@@ -1,0 +1,18 @@
+services:
+  cpu:
+    image: piccolo-runtime-cpu:local
+    command: ["/bin/bash", "/usr/local/bin/run-piccolo"]
+    init: true
+    environment:
+      PICCOLO_MODEL: "${PICCOLO_MODEL:-/models/Piccolo-4B-Q4_K_M/Piccolo-4B-Q4_K_M.gguf}"
+      PICCOLO_LOG_VERBOSITY: "${PICCOLO_LOG_VERBOSITY:-}"
+      PICCOLO_BUNDLE: "${PICCOLO_CPU_BUNDLE:-}"
+      PICCOLO_GPU_LAYERS: "0"
+    volumes:
+      - "./run-piccolo.sh:/usr/local/bin/run-piccolo:ro,z"
+      - "${PICCOLO_ARTIFACTS_DIR:-../dist/piccolo-runtime}:/artifacts:ro,z"
+      - "${PICCOLO_MODELS_DIR:-../agentscope-ai}:/models:ro,z"
+    tmpfs:
+      - /run/piccolo:rw,exec
+    ports:
+      - "127.0.0.1:${PICCOLO_PORT:-8080}:8080"

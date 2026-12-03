@@ -1,0 +1,27 @@
+services:
+  cpu:
+    image: piccolo-runtime-cpu:local
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+
+  cuda:
+    image: piccolo-runtime-cuda:local
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.cuda
+
+  cuda-ubuntu2204:
+    image: piccolo-runtime-cuda-ubuntu2204:local
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.cuda-ubuntu2204
+
+  vulkan:
+    image: piccolo-runtime-vulkan:local
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.vulkan
