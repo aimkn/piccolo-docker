@@ -1,9 +1,18 @@
+x-build-proxy: &build-proxy
+  http_proxy: "${HTTP_PROXY:-${http_proxy:-}}"
+  HTTP_PROXY: "${HTTP_PROXY:-${http_proxy:-}}"
+  https_proxy: "${HTTPS_PROXY:-${https_proxy:-}}"
+  HTTPS_PROXY: "${HTTPS_PROXY:-${https_proxy:-}}"
+  no_proxy: "${NO_PROXY:-${no_proxy:-}}"
+  NO_PROXY: "${NO_PROXY:-${no_proxy:-}}"
+
 services:
   cpu:
     image: piccolo-runtime-cpu:local
     build:
       context: .
       dockerfile: Dockerfile.cpu
+      args: *build-proxy
 
   cuda:
     image: piccolo-runtime-cuda:local
@@ -11,6 +20,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.cuda
+      args: *build-proxy
 
   cuda-ubuntu2204:
     image: piccolo-runtime-cuda-ubuntu2204:local
@@ -18,6 +28,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.cuda-ubuntu2204
+      args: *build-proxy
 
   vulkan:
     image: piccolo-runtime-vulkan:local
@@ -25,3 +36,4 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.vulkan
+      args: *build-proxy

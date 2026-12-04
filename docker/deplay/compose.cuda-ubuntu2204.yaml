@@ -15,6 +15,7 @@ services:
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
       PICCOLO_MODEL: "${PICCOLO_MODEL:-/models/Piccolo-4B-Q4_K_M/Piccolo-4B-Q4_K_M.gguf}"
       PICCOLO_LOG_VERBOSITY: "${PICCOLO_LOG_VERBOSITY:-}"
+      PICCOLO_THREADS: "${PICCOLO_THREADS:-}"
       PICCOLO_BUNDLE: "${PICCOLO_CUDA_UBUNTU2204_BUNDLE:-/artifacts/llama-piccolo-v1-bin-linux-cuda-x64.tar.gz}"
       PICCOLO_GPU_LAYERS: "${PICCOLO_GPU_LAYERS:-auto}"
     volumes:

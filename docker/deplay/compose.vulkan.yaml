@@ -1,7 +1,7 @@
 services:
   vulkan:
     image: piccolo-runtime-vulkan:local
-    command: ["/bin/bash", "/usr/local/bin/run-piccolo"]
+    command: ["/bin/sh", "/usr/local/bin/piccolo-vulkan-entrypoint", "/bin/bash", "/usr/local/bin/run-piccolo"]
     init: true
     platform: linux/amd64
     deploy:
@@ -9,18 +9,25 @@ services:
         reservations:
           devices:
             - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+              device_ids: ["${PICCOLO_VULKAN_GPU_ID:-0}"]
+              capabilities: [gpu, graphics, utility]
     environment:
       PICCOLO_MODEL: "${PICCOLO_MODEL:-/models/Piccolo-4B-Q4_K_M/Piccolo-4B-Q4_K_M.gguf}"
       PICCOLO_LOG_VERBOSITY: "${PICCOLO_LOG_VERBOSITY:-}"
+      PICCOLO_THREADS: "${PICCOLO_THREADS:-}"
       PICCOLO_BUNDLE: "${PICCOLO_VULKAN_BUNDLE:-/artifacts/llama-piccolo-v1-bin-linux-vulkan-x64.tar.gz}"
       PICCOLO_GPU_LAYERS: "${PICCOLO_GPU_LAYERS:-auto}"
-      NVIDIA_DRIVER_CAPABILITIES: graphics,utility
     volumes:
+      - "./entrypoint.sh:/usr/local/bin/piccolo-vulkan-entrypoint:ro,z"
       - "./run-piccolo.sh:/usr/local/bin/run-piccolo:ro,z"
       - "${PICCOLO_ARTIFACTS_DIR:-../../dist/piccolo-runtime}:/artifacts:ro,z"
       - "${PICCOLO_MODELS_DIR:-../../agentscope-ai}:/models:ro,z"
+      - type: bind
+        source: "${NVIDIA_VULKAN_ICD_PATH:-/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json}"
+        target: /etc/vulkan/icd.d/nvidia_icd.json
+        read_only: true
+        bind:
+          create_host_path: false
     tmpfs:
       - /run/piccolo:rw,exec
     ports:

@@ -42,8 +42,14 @@ if [[ -n "${PICCOLO_LOG_VERBOSITY:-}" ]]; then
   log_args=(-lv "$PICCOLO_LOG_VERBOSITY")
 fi
 
+thread_args=()
+if [[ -n "${PICCOLO_THREADS:-}" ]]; then
+  thread_args=(--threads "$PICCOLO_THREADS" --threads-batch "$PICCOLO_THREADS")
+fi
+
 exec "$runtime_dir/llama-server" \
   "${log_args[@]}" \
+  "${thread_args[@]}" \
   --host 0.0.0.0 \
   --port 8080 \
   --model "$model" \

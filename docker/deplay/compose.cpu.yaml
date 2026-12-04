@@ -6,6 +6,7 @@ services:
     environment:
       PICCOLO_MODEL: "${PICCOLO_MODEL:-/models/Piccolo-4B-Q4_K_M/Piccolo-4B-Q4_K_M.gguf}"
       PICCOLO_LOG_VERBOSITY: "${PICCOLO_LOG_VERBOSITY:-}"
+      PICCOLO_THREADS: "${PICCOLO_THREADS:-}"
       PICCOLO_BUNDLE: "${PICCOLO_CPU_BUNDLE:-}"
       PICCOLO_GPU_LAYERS: "0"
     volumes:

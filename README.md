@@ -130,3 +130,18 @@ bash docker/build-runtime/build.sh all
 ```bash
 PICCOLO_BUILD_JOBS=8 bash docker/build-llama/build.sh vulkan
 ```
+
+### 使用 HTTP 代理
+
+从仓库根目录执行。将示例中的地址换成构建容器能访问的 HTTP 代理地址。
+
+```bash
+export HTTP_PROXY=http://proxy.example.com:7890
+export HTTPS_PROXY="$HTTP_PROXY"
+export NO_PROXY=localhost,127.0.0.1
+
+bash docker/build-llama/build.sh vulkan
+bash docker/build-runtime/build.sh vulkan
+```
+
+构建步骤安装依赖时会读取代理，编译容器也会用它拉取 llama.cpp 源码。代理在宿主机上时，请使用容器可访问的宿主机地址。容器里的 `127.0.0.1` 指向容器自身。若卡在拉取 `FROM` 基础镜像的步骤，需要为 Docker daemon 或独立的 BuildKit 构建器配置代理。
